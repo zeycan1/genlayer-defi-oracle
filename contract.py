@@ -15,19 +15,20 @@ class DefiSentimentOracle(gl.Contract):
 
     @gl.public.write
     def analyze_asset(self, asset_name: str):
-        # 1. Yapay zekaya (LLM) gidecek girdiyi hazırlıyoruz
+        # 1. Girdi (input) mutlaka bir fonksiyon (callable) olarak tanımlanmalı
         def get_input() -> str:
             return f"Asset to analyze: {asset_name}"
-            
-        # 2. LLM'e vereceğimiz görev (Task)
-        task = "You are a financial analyst. Provide a 1-sentence sentiment analysis (Bullish, Bearish, or Neutral) for the provided asset based on general crypto knowledge."
         
-        # 3. Validatörlerin yapay zekanın cevabını doğrularken kullanacağı kriter (Criteria)
-        criteria = "The response must be exactly one sentence and must clearly state if the sentiment is Bullish, Bearish, or Neutral."
+        # 2. Görev tanımı ve Kriter (String olarak)
+        task_desc = "You are a financial analyst. Provide a 1-word sentiment analysis (Bullish, Bearish, or Neutral) for the provided asset."
+        eval_criteria = "The response must be exactly one word: Bullish, Bearish, or Neutral."
         
-        # 4. GenLayer'ın fikir birliği (Consensus) mekanizmasını çalıştırıyoruz
-        # Bu fonksiyon, sonucu doğrular ve validatörler onaylarsa işlemi zincire yazar.
-        result = gl.eq_principle.prompt_non_comparative(get_input, task, criteria)
+        # 3. İstenen format: Fonksiyon + Keyword Argümanlar
+        result = gl.eq_principle.prompt_non_comparative(
+            get_input, 
+            task=task_desc, 
+            criteria=eval_criteria
+        )
         
-        # 5. Onaylanan sonucu sözleşmenin durumuna (state) kaydediyoruz
+        # Onaylanan sonucu sözleşmenin durumuna (state) kaydediyoruz
         self.asset_sentiment = result
